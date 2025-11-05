@@ -1,0 +1,26 @@
+services:
+  api:
+    build: .
+    command: bash -c "rm -f tmp/pids/server.pid && bundle install && bundle exec rails s -p 3001 -b '0.0.0.0'"
+    volumes:
+      - .:/usr/src/app
+    ports:
+      - "3001:3001"
+    depends_on:
+      - db
+    env_file:
+      - .env.api
+
+  db:
+    image: mysql:8
+    restart: always
+    ports:
+      - "3307:3306"
+    env_file:
+      - .env.docker
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - rails_api_mysql_data:/var/lib/mysql
+
+volumes:
+  rails_api_mysql_data:
